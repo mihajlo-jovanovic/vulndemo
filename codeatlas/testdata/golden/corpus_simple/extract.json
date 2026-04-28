@@ -1,0 +1,310 @@
+{
+  "edges": [
+    {
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "imports",
+      "source": "auth",
+      "source_file": "Auth.java",
+      "source_location": "L1",
+      "target": "marker_marker",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "auth_auth",
+      "source_file": "Auth.java",
+      "source_location": "L4",
+      "target": "auth_auth_issue",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "auth_authenticator",
+      "source_file": "auth.py",
+      "source_location": "L5",
+      "target": "auth_authenticator_init",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "auth_authenticator",
+      "source_file": "auth.py",
+      "source_location": "L8",
+      "target": "auth_authenticator_login",
+      "weight": 1.0
+    },
+    {
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "source": "auth_authenticator",
+      "source_file": "auth.py",
+      "source_location": "L1",
+      "target": "models_session",
+      "weight": 0.8
+    },
+    {
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "source": "auth_authenticator",
+      "source_file": "auth.py",
+      "source_location": "L1",
+      "target": "models_user",
+      "weight": 0.8
+    },
+    {
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "relation": "calls",
+      "source": "auth_authenticator_login",
+      "source_file": "auth.py",
+      "source_location": "L10",
+      "target": "models_session",
+      "weight": 1.0
+    },
+    {
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "relation": "calls",
+      "source": "auth_authenticator_login",
+      "source_file": "auth.py",
+      "source_location": "L9",
+      "target": "models_user",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "auth_java",
+      "source_file": "Auth.java",
+      "source_location": "L3",
+      "target": "auth_auth",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports",
+      "source": "auth_java",
+      "source_file": "Auth.java",
+      "source_location": "L1",
+      "target": "marker",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "auth_py",
+      "source_file": "auth.py",
+      "source_location": "L4",
+      "target": "auth_authenticator",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports_from",
+      "source": "auth_py",
+      "source_file": "auth.py",
+      "source_location": "L1",
+      "target": "models_py",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "marker_java",
+      "source_file": "Marker.java",
+      "source_location": "L1",
+      "target": "marker_marker",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "marker_marker",
+      "source_file": "Marker.java",
+      "source_location": "L4",
+      "target": "marker_marker_marker",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "marker_marker",
+      "source_file": "Marker.java",
+      "source_location": "L8",
+      "target": "marker_marker_value",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "models_py",
+      "source_file": "models.py",
+      "source_location": "L6",
+      "target": "models_session",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "models_py",
+      "source_file": "models.py",
+      "source_location": "L1",
+      "target": "models_user",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "models_session",
+      "source_file": "models.py",
+      "source_location": "L10",
+      "target": "models_session_describe",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "models_session",
+      "source_file": "models.py",
+      "source_location": "L7",
+      "target": "models_session_init",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "models_user",
+      "source_file": "models.py",
+      "source_location": "L2",
+      "target": "models_user_init",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "nodes": [
+    {
+      "file_type": "code",
+      "id": "auth_auth",
+      "label": "Auth",
+      "source_file": "Auth.java",
+      "source_location": "L3"
+    },
+    {
+      "file_type": "code",
+      "id": "auth_auth_issue",
+      "label": ".issue()",
+      "source_file": "Auth.java",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "auth_authenticator",
+      "label": "Authenticator",
+      "source_file": "auth.py",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "auth_authenticator_init",
+      "label": ".__init__()",
+      "source_file": "auth.py",
+      "source_location": "L5"
+    },
+    {
+      "file_type": "code",
+      "id": "auth_authenticator_login",
+      "label": ".login()",
+      "source_file": "auth.py",
+      "source_location": "L8"
+    },
+    {
+      "file_type": "code",
+      "id": "auth_java",
+      "label": "Auth.java",
+      "source_file": "Auth.java",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "auth_py",
+      "label": "auth.py",
+      "source_file": "auth.py",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "marker_java",
+      "label": "Marker.java",
+      "source_file": "Marker.java",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "marker_marker",
+      "label": "Marker",
+      "source_file": "Marker.java",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "marker_marker_marker",
+      "label": ".Marker()",
+      "source_file": "Marker.java",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "marker_marker_value",
+      "label": ".value()",
+      "source_file": "Marker.java",
+      "source_location": "L8"
+    },
+    {
+      "file_type": "code",
+      "id": "models_py",
+      "label": "models.py",
+      "source_file": "models.py",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "models_session",
+      "label": "Session",
+      "source_file": "models.py",
+      "source_location": "L6"
+    },
+    {
+      "file_type": "code",
+      "id": "models_session_describe",
+      "label": ".describe()",
+      "source_file": "models.py",
+      "source_location": "L10"
+    },
+    {
+      "file_type": "code",
+      "id": "models_session_init",
+      "label": ".__init__()",
+      "source_file": "models.py",
+      "source_location": "L7"
+    },
+    {
+      "file_type": "code",
+      "id": "models_user",
+      "label": "User",
+      "source_file": "models.py",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "models_user_init",
+      "label": ".__init__()",
+      "source_file": "models.py",
+      "source_location": "L2"
+    }
+  ],
+  "output_tokens": 0
+}

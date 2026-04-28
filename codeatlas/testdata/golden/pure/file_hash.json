@@ -1,0 +1,66 @@
+{
+  "function": "graphify.cache.file_hash",
+  "doc": "SHA256 of file contents + 0x00 + relative path. For .md files only, the body below YAML frontmatter is hashed (metadata edits don't invalidate cache).",
+  "cases": [
+    {
+      "name": "simple_py",
+      "filename": "hello.py",
+      "content": "print('hello')\n",
+      "expected": "bedfe51f790cd15226b6b7b90941d99b0268edf72ce2119bb1f7cd444f7622df"
+    },
+    {
+      "name": "java_class",
+      "filename": "Foo.java",
+      "content": "class Foo {}\n",
+      "expected": "075f21e0ec4e85d1cfa94539cdbb938b6a741651dbb81c9fe67cd77b02a6bdf9"
+    },
+    {
+      "name": "subdir_path",
+      "filename": "sub/file.py",
+      "content": "x = 1\n",
+      "expected": "f1432a57530b2429b9502ffb284f2f21649db3d27098309bae71fa164acca5db"
+    },
+    {
+      "name": "deep_subdir_path",
+      "filename": "a/b/c/file.py",
+      "content": "x = 1\n",
+      "expected": "1947c471de0cc2395938bc5ce5758eaf3babe95d075b710978c591c250b42efa"
+    },
+    {
+      "name": "same_content_different_path",
+      "filename": "other.py",
+      "content": "x = 1\n",
+      "expected": "b75c8ed6bd6311fad879417c983f0821317aa90e4bfc89398f3c92f4589d3087"
+    },
+    {
+      "name": "empty_file",
+      "filename": "empty.py",
+      "content": "",
+      "expected": "5557a33d3762171f7727e135d8a3090231ded838de2ebcdf13a615ccc9ebaed0"
+    },
+    {
+      "name": "md_no_frontmatter",
+      "filename": "doc.md",
+      "content": "# Title\n\nbody text\n",
+      "expected": "8e010b365223b516b9acdf7332139bdc41537ab0bfd92c209ea37e8bda0087b1"
+    },
+    {
+      "name": "md_with_frontmatter",
+      "filename": "doc.md",
+      "content": "---\ntitle: x\nstatus: draft\n---\n\nbody text\n",
+      "expected": "817237c5af50a05475af9d064703532e8f84e959a434f1b991d76b087f101808"
+    },
+    {
+      "name": "md_frontmatter_metadata_only_change",
+      "filename": "doc.md",
+      "content": "---\ntitle: x\nstatus: published\n---\n\nbody text\n",
+      "expected": "817237c5af50a05475af9d064703532e8f84e959a434f1b991d76b087f101808"
+    },
+    {
+      "name": "binary_bytes",
+      "filename": "data.bin",
+      "content_b64": "AAECAwQF",
+      "expected": "fe1aad7c93669351b2e0f769159829c289d3e0091d603d38dfb1dce280048dd7"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "function": "graphify.validate.validate_extraction",
+  "doc": "Each case's `extraction` is passed in; expected output is the list of error strings.",
+  "cases": [
+    {
+      "name": "valid_minimal",
+      "extraction": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A",
+            "file_type": "code",
+            "source_file": "a.py"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "file_type": "code",
+            "source_file": "b.py"
+          }
+        ],
+        "edges": [
+          {
+            "source": "a",
+            "target": "b",
+            "relation": "calls",
+            "confidence": "EXTRACTED",
+            "source_file": "a.py"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "missing_nodes_key",
+      "extraction": {
+        "edges": []
+      },
+      "expected": [
+        "Missing required key 'nodes'"
+      ]
+    },
+    {
+      "name": "missing_edges_key",
+      "extraction": {
+        "nodes": []
+      },
+      "expected": [
+        "Missing required key 'edges'"
+      ]
+    },
+    {
+      "name": "links_alias_accepted",
+      "extraction": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A",
+            "file_type": "code",
+            "source_file": "a.py"
+          }
+        ],
+        "links": []
+      },
+      "expected": []
+    },
+    {
+      "name": "node_missing_label",
+      "extraction": {
+        "nodes": [
+          {
+            "id": "a",
+            "file_type": "code",
+            "source_file": "a.py"
+          }
+        ],
+        "edges": []
+      },
+      "expected": [
+        "Node 0 (id='a') missing required field 'label'"
+      ]
+    },
+    {
+      "name": "invalid_file_type",
+      "extraction": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A",
+            "file_type": "weird",
+            "source_file": "a.py"
+          }
+        ],
+        "edges": []
+      },
+      "expected": [
+        "Node 0 (id='a') has invalid file_type 'weird' - must be one of ['code', 'document', 'image', 'paper', 'rationale']"
+      ]
+    },
+    {
+      "name": "invalid_confidence",
+      "extraction": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A",
+            "file_type": "code",
+            "source_file": "a.py"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "file_type": "code",
+            "source_file": "b.py"
+          }
+        ],
+        "edges": [
+          {
+            "source": "a",
+            "target": "b",
+            "relation": "calls",
+            "confidence": "MAYBE",
+            "source_file": "a.py"
+          }
+        ]
+      },
+      "expected": [
+        "Edge 0 has invalid confidence 'MAYBE' - must be one of ['AMBIGUOUS', 'EXTRACTED', 'INFERRED']"
+      ]
+    },
+    {
+      "name": "dangling_edge_warning",
+      "extraction": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "A",
+            "file_type": "code",
+            "source_file": "a.py"
+          }
+        ],
+        "edges": [
+          {
+            "source": "a",
+            "target": "external_stdlib",
+            "relation": "imports",
+            "confidence": "EXTRACTED",
+            "source_file": "a.py"
+          }
+        ]
+      },
+      "expected": [
+        "Edge 0 target 'external_stdlib' does not match any node id"
+      ]
+    },
+    {
+      "name": "not_an_object",
+      "extraction": [
+        "not",
+        "a",
+        "dict"
+      ],
+      "expected": [
+        "Extraction must be a JSON object"
+      ]
+    }
+  ]
+}

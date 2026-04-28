@@ -1,0 +1,18 @@
+{
+  "function": "graphify.extract._make_id",
+  "doc": "Each entry is a list of string parts; expected output produced by the generator.",
+  "cases": [
+    {"name": "single_simple", "args": ["auth"]},
+    {"name": "single_with_extension", "args": ["auth.py"]},
+    {"name": "absolute_path", "args": ["/abs/path/to/auth.py"]},
+    {"name": "two_parts", "args": ["models", "User"]},
+    {"name": "three_parts_with_method", "args": ["models", "User", "__init__"]},
+    {"name": "drops_leading_underscores", "args": ["_private", "Helper"]},
+    {"name": "punctuation_collapses", "args": ["hello.world--name", "X"]},
+    {"name": "empty_string_skipped", "args": ["", "Foo"]},
+    {"name": "all_empty", "args": []},
+    {"name": "unicode_letters_kept", "args": ["café", "naïve"]},
+    {"name": "digits_preserved", "args": ["v2", "Item3"]},
+    {"name": "trailing_dot_stripped", "args": ["foo.", "bar"]}
+  ]
+}

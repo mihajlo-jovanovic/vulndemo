@@ -1,0 +1,156 @@
+{
+  "edges": [
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_base",
+      "source_file": "example.py",
+      "source_location": "L7",
+      "target": "example_base_greet",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "source": "example_greeter",
+      "source_file": "example.py",
+      "source_location": "L11",
+      "target": "example_base",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_greeter",
+      "source_file": "example.py",
+      "source_location": "L16",
+      "target": "example_greeter_greet",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_greeter",
+      "source_file": "example.py",
+      "source_location": "L12",
+      "target": "example_greeter_init",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "source": "example_main",
+      "source_file": "example.py",
+      "source_location": "L23",
+      "target": "example_greeter",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "source": "example_main",
+      "source_file": "example.py",
+      "source_location": "L24",
+      "target": "example_greeter_greet",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports_from",
+      "source": "example_py",
+      "source_file": "example.py",
+      "source_location": "L3",
+      "target": "collections",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_py",
+      "source_file": "example.py",
+      "source_location": "L6",
+      "target": "example_base",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_py",
+      "source_file": "example.py",
+      "source_location": "L11",
+      "target": "example_greeter",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_py",
+      "source_file": "example.py",
+      "source_location": "L22",
+      "target": "example_main",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports",
+      "source": "example_py",
+      "source_file": "example.py",
+      "source_location": "L2",
+      "target": "os",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "nodes": [
+    {
+      "file_type": "code",
+      "id": "example_base",
+      "label": "Base",
+      "source_file": "example.py",
+      "source_location": "L6"
+    },
+    {
+      "file_type": "code",
+      "id": "example_base_greet",
+      "label": ".greet()",
+      "source_file": "example.py",
+      "source_location": "L7"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter",
+      "label": "Greeter",
+      "source_file": "example.py",
+      "source_location": "L11"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter_greet",
+      "label": ".greet()",
+      "source_file": "example.py",
+      "source_location": "L16"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter_init",
+      "label": ".__init__()",
+      "source_file": "example.py",
+      "source_location": "L12"
+    },
+    {
+      "file_type": "code",
+      "id": "example_main",
+      "label": "main()",
+      "source_file": "example.py",
+      "source_location": "L22"
+    },
+    {
+      "file_type": "code",
+      "id": "example_py",
+      "label": "example.py",
+      "source_file": "example.py",
+      "source_location": "L1"
+    }
+  ],
+  "output_tokens": 0
+}

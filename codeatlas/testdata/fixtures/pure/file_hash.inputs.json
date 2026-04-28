@@ -1,0 +1,16 @@
+{
+  "function": "graphify.cache.file_hash",
+  "doc": "SHA256 of file contents + 0x00 + relative path. For .md files only, the body below YAML frontmatter is hashed (metadata edits don't invalidate cache).",
+  "cases": [
+    {"name": "simple_py", "filename": "hello.py", "content": "print('hello')\n"},
+    {"name": "java_class", "filename": "Foo.java", "content": "class Foo {}\n"},
+    {"name": "subdir_path", "filename": "sub/file.py", "content": "x = 1\n"},
+    {"name": "deep_subdir_path", "filename": "a/b/c/file.py", "content": "x = 1\n"},
+    {"name": "same_content_different_path", "filename": "other.py", "content": "x = 1\n"},
+    {"name": "empty_file", "filename": "empty.py", "content": ""},
+    {"name": "md_no_frontmatter", "filename": "doc.md", "content": "# Title\n\nbody text\n"},
+    {"name": "md_with_frontmatter", "filename": "doc.md", "content": "---\ntitle: x\nstatus: draft\n---\n\nbody text\n"},
+    {"name": "md_frontmatter_metadata_only_change", "filename": "doc.md", "content": "---\ntitle: x\nstatus: published\n---\n\nbody text\n"},
+    {"name": "binary_bytes", "filename": "data.bin", "content_b64": "AAECAwQF"}
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "function": "graphify.extract._make_id",
+  "doc": "Each entry is a list of string parts; expected output produced by the generator.",
+  "cases": [
+    {
+      "name": "single_simple",
+      "args": [
+        "auth"
+      ],
+      "expected": "auth"
+    },
+    {
+      "name": "single_with_extension",
+      "args": [
+        "auth.py"
+      ],
+      "expected": "auth_py"
+    },
+    {
+      "name": "absolute_path",
+      "args": [
+        "/abs/path/to/auth.py"
+      ],
+      "expected": "abs_path_to_auth_py"
+    },
+    {
+      "name": "two_parts",
+      "args": [
+        "models",
+        "User"
+      ],
+      "expected": "models_user"
+    },
+    {
+      "name": "three_parts_with_method",
+      "args": [
+        "models",
+        "User",
+        "__init__"
+      ],
+      "expected": "models_user_init"
+    },
+    {
+      "name": "drops_leading_underscores",
+      "args": [
+        "_private",
+        "Helper"
+      ],
+      "expected": "private_helper"
+    },
+    {
+      "name": "punctuation_collapses",
+      "args": [
+        "hello.world--name",
+        "X"
+      ],
+      "expected": "hello_world_name_x"
+    },
+    {
+      "name": "empty_string_skipped",
+      "args": [
+        "",
+        "Foo"
+      ],
+      "expected": "foo"
+    },
+    {
+      "name": "all_empty",
+      "args": [],
+      "expected": ""
+    },
+    {
+      "name": "unicode_letters_kept",
+      "args": [
+        "café",
+        "naïve"
+      ],
+      "expected": "caf_na_ve"
+    },
+    {
+      "name": "digits_preserved",
+      "args": [
+        "v2",
+        "Item3"
+      ],
+      "expected": "v2_item3"
+    },
+    {
+      "name": "trailing_dot_stripped",
+      "args": [
+        "foo.",
+        "bar"
+      ],
+      "expected": "foo_bar"
+    }
+  ]
+}

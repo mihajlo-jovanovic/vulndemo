@@ -1,0 +1,172 @@
+{
+  "edges": [
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_example",
+      "source_file": "Example.java",
+      "source_location": "L11",
+      "target": "example_example_add",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_example",
+      "source_file": "Example.java",
+      "source_location": "L15",
+      "target": "example_example_all",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_example",
+      "source_file": "Example.java",
+      "source_location": "L19",
+      "target": "example_example_collect",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_example",
+      "source_file": "Example.java",
+      "source_location": "L7",
+      "target": "example_example_example",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "source": "example_example_add",
+      "source_file": "Example.java",
+      "source_location": "L12",
+      "target": "example_sink_add",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "source": "example_example_all",
+      "source_file": "Example.java",
+      "source_location": "L16",
+      "target": "example_example_collect",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "source": "example_example_collect",
+      "source_file": "Example.java",
+      "source_location": "L22",
+      "target": "example_sink_add",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports",
+      "source": "example_java",
+      "source_file": "Example.java",
+      "source_location": "L2",
+      "target": "arraylist",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_java",
+      "source_file": "Example.java",
+      "source_location": "L4",
+      "target": "example_example",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_java",
+      "source_file": "Example.java",
+      "source_location": "L28",
+      "target": "example_sink",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports",
+      "source": "example_java",
+      "source_file": "Example.java",
+      "source_location": "L1",
+      "target": "list",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_sink",
+      "source_file": "Example.java",
+      "source_location": "L29",
+      "target": "example_sink_add",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "nodes": [
+    {
+      "file_type": "code",
+      "id": "example_example",
+      "label": "Example",
+      "source_file": "Example.java",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "example_example_add",
+      "label": ".add()",
+      "source_file": "Example.java",
+      "source_location": "L11"
+    },
+    {
+      "file_type": "code",
+      "id": "example_example_all",
+      "label": ".all()",
+      "source_file": "Example.java",
+      "source_location": "L15"
+    },
+    {
+      "file_type": "code",
+      "id": "example_example_collect",
+      "label": ".collect()",
+      "source_file": "Example.java",
+      "source_location": "L19"
+    },
+    {
+      "file_type": "code",
+      "id": "example_example_example",
+      "label": ".Example()",
+      "source_file": "Example.java",
+      "source_location": "L7"
+    },
+    {
+      "file_type": "code",
+      "id": "example_java",
+      "label": "Example.java",
+      "source_file": "Example.java",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "example_sink",
+      "label": "Sink",
+      "source_file": "Example.java",
+      "source_location": "L28"
+    },
+    {
+      "file_type": "code",
+      "id": "example_sink_add",
+      "label": ".add()",
+      "source_file": "Example.java",
+      "source_location": "L29"
+    }
+  ],
+  "output_tokens": 0
+}

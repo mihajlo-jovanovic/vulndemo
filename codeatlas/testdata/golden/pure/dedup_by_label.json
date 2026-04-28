@@ -1,0 +1,254 @@
+{
+  "function": "graphify.build.deduplicate_by_label",
+  "doc": "Merge nodes sharing a normalized label. Prefers IDs without _c\\d+ chunk suffix; tiebreak shorter ID. Drops self-loops created by remap.",
+  "cases": [
+    {
+      "name": "no_duplicates",
+      "nodes": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a",
+          "target": "b",
+          "relation": "calls"
+        }
+      ],
+      "expected": {
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Alpha"
+          },
+          {
+            "id": "b",
+            "label": "Beta"
+          }
+        ],
+        "edges": [
+          {
+            "source": "a",
+            "target": "b",
+            "relation": "calls"
+          }
+        ]
+      }
+    },
+    {
+      "name": "case_insensitive",
+      "nodes": [
+        {
+          "id": "alpha1",
+          "label": "Alpha"
+        },
+        {
+          "id": "alpha2",
+          "label": "ALPHA"
+        }
+      ],
+      "edges": [
+        {
+          "source": "alpha1",
+          "target": "alpha2",
+          "relation": "calls"
+        }
+      ],
+      "expected": {
+        "nodes": [
+          {
+            "id": "alpha1",
+            "label": "Alpha"
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "name": "punctuation_normalized",
+      "nodes": [
+        {
+          "id": "foo",
+          "label": "Foo-Bar!"
+        },
+        {
+          "id": "foo_bar",
+          "label": "Foo Bar"
+        }
+      ],
+      "edges": [],
+      "expected": {
+        "nodes": [
+          {
+            "id": "foo",
+            "label": "Foo-Bar!"
+          },
+          {
+            "id": "foo_bar",
+            "label": "Foo Bar"
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "name": "chunk_suffix_loses",
+      "nodes": [
+        {
+          "id": "auth_user_c1",
+          "label": "User"
+        },
+        {
+          "id": "user",
+          "label": "User"
+        }
+      ],
+      "edges": [
+        {
+          "source": "auth_user_c1",
+          "target": "auth_user_c1",
+          "relation": "self"
+        },
+        {
+          "source": "auth_user_c1",
+          "target": "other",
+          "relation": "x"
+        }
+      ],
+      "expected": {
+        "nodes": [
+          {
+            "id": "user",
+            "label": "User"
+          }
+        ],
+        "edges": [
+          {
+            "source": "user",
+            "target": "other",
+            "relation": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shorter_id_wins_tiebreak",
+      "nodes": [
+        {
+          "id": "longer_id_xyz",
+          "label": "Same"
+        },
+        {
+          "id": "short",
+          "label": "Same"
+        }
+      ],
+      "edges": [
+        {
+          "source": "longer_id_xyz",
+          "target": "external",
+          "relation": "x"
+        }
+      ],
+      "expected": {
+        "nodes": [
+          {
+            "id": "short",
+            "label": "Same"
+          }
+        ],
+        "edges": [
+          {
+            "source": "short",
+            "target": "external",
+            "relation": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "self_loop_after_merge_dropped",
+      "nodes": [
+        {
+          "id": "a1",
+          "label": "X"
+        },
+        {
+          "id": "a2",
+          "label": "X"
+        }
+      ],
+      "edges": [
+        {
+          "source": "a1",
+          "target": "a2",
+          "relation": "calls"
+        }
+      ],
+      "expected": {
+        "nodes": [
+          {
+            "id": "a1",
+            "label": "X"
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "name": "empty_label_skipped",
+      "nodes": [
+        {
+          "id": "ok",
+          "label": "Ok"
+        },
+        {
+          "id": "blank",
+          "label": ""
+        }
+      ],
+      "edges": [],
+      "expected": {
+        "nodes": [
+          {
+            "id": "ok",
+            "label": "Ok"
+          },
+          {
+            "id": "blank",
+            "label": ""
+          }
+        ],
+        "edges": []
+      }
+    },
+    {
+      "name": "label_falls_back_to_id",
+      "nodes": [
+        {
+          "id": "X",
+          "label": "X"
+        },
+        {
+          "id": "x"
+        }
+      ],
+      "edges": [],
+      "expected": {
+        "nodes": [
+          {
+            "id": "X",
+            "label": "X"
+          }
+        ],
+        "edges": []
+      }
+    }
+  ]
+}

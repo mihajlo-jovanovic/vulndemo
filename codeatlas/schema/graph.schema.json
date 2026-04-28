@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mihajlo-jovanovic/codeatlas/schema/graph.schema.json",
+  "title": "CodeAtlas Extraction Graph",
+  "description": "Formal schema for graph.json / extraction documents, derived from internal/validate/validate.go (PORTING_IMPLEMENTATION_SPEC.md §3). Note: the referential constraint that every edge.source / edge.target must equal some node.id cannot be expressed in vanilla JSON Schema and is enforced separately by the Go validator.",
+  "type": "object",
+  "required": ["nodes"],
+  "oneOf": [
+    { "required": ["edges"] },
+    { "required": ["links"] }
+  ],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Node" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Edge" }
+    },
+    "links": {
+      "description": "Legacy alias for `edges` accepted by the validator.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Edge" }
+    },
+    "directed":   { "type": "boolean" },
+    "multigraph": { "type": "boolean" },
+    "graph":      { "type": "object" }
+  },
+  "additionalProperties": true,
+
+  "$defs": {
+    "FileType": {
+      "type": "string",
+      "enum": ["code", "document", "paper", "image", "rationale"]
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": ["EXTRACTED", "INFERRED", "AMBIGUOUS"]
+    },
+    "Node": {
+      "type": "object",
+      "required": ["id", "label", "file_type", "source_file"],
+      "properties": {
+        "id":              { "type": "string" },
+        "label":           { "type": "string" },
+        "file_type":       { "$ref": "#/$defs/FileType" },
+        "source_file":     { "type": "string" },
+        "source_location": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "Edge": {
+      "type": "object",
+      "required": ["source", "target", "relation", "confidence", "source_file"],
+      "properties": {
+        "source":           { "type": "string" },
+        "target":           { "type": "string" },
+        "relation":         { "type": "string" },
+        "confidence":       { "$ref": "#/$defs/Confidence" },
+        "source_file":      { "type": "string" },
+        "source_location":  { "type": "string" },
+        "weight":           { "type": "number" },
+        "confidence_score": { "type": "number" },
+        "_src":             { "type": "string" },
+        "_tgt":             { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

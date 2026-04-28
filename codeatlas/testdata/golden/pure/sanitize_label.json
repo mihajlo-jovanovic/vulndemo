@@ -1,0 +1,69 @@
+{
+  "function": "graphify.security.sanitize_label",
+  "doc": "Strip ASCII control chars [0x00-0x1f] and 0x7f, truncate to 256 code points.",
+  "cases": [
+    {
+      "name": "plain",
+      "args": [
+        "hello"
+      ],
+      "expected": "hello"
+    },
+    {
+      "name": "empty",
+      "args": [
+        ""
+      ],
+      "expected": ""
+    },
+    {
+      "name": "null",
+      "args": [
+        null
+      ],
+      "expected": ""
+    },
+    {
+      "name": "tabs_and_newlines",
+      "args": [
+        "a\tb\nc\r\nd"
+      ],
+      "expected": "abcd"
+    },
+    {
+      "name": "del_char",
+      "args": [
+        "ab"
+      ],
+      "expected": "ab"
+    },
+    {
+      "name": "bell_and_form_feed",
+      "args": [
+        "a\u0007b\fc"
+      ],
+      "expected": "abc"
+    },
+    {
+      "name": "unicode_kept",
+      "args": [
+        "caféNaïve"
+      ],
+      "expected": "caféNaïve"
+    },
+    {
+      "name": "html_chars_kept",
+      "args": [
+        "<script>alert(1)</script>"
+      ],
+      "expected": "<script>alert(1)</script>"
+    },
+    {
+      "name": "long_string_truncated",
+      "args": [
+        "x____________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________"
+      ],
+      "expected": "x_______________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________"
+    }
+  ]
+}

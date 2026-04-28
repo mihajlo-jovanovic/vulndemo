@@ -1,0 +1,62 @@
+{
+  "function": "normalize_id",
+  "doc": "Single-string canonicalizer used for edge ID remapping.",
+  "cases": [
+    {
+      "name": "already_canonical",
+      "args": [
+        "auth_user"
+      ],
+      "expected": "auth_user"
+    },
+    {
+      "name": "mixed_case",
+      "args": [
+        "AuthUser"
+      ],
+      "expected": "authuser"
+    },
+    {
+      "name": "punctuation",
+      "args": [
+        "hello.world--foo"
+      ],
+      "expected": "hello_world_foo"
+    },
+    {
+      "name": "leading_trailing_punct",
+      "args": [
+        "__foo.bar__"
+      ],
+      "expected": "foo_bar"
+    },
+    {
+      "name": "spaces",
+      "args": [
+        "My Class Name"
+      ],
+      "expected": "my_class_name"
+    },
+    {
+      "name": "unicode_letters",
+      "args": [
+        "caféNaïve"
+      ],
+      "expected": "caf_na_ve"
+    },
+    {
+      "name": "empty_string",
+      "args": [
+        ""
+      ],
+      "expected": ""
+    },
+    {
+      "name": "only_punct",
+      "args": [
+        "___"
+      ],
+      "expected": ""
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "files": {
+    "code": [
+      "Auth.java",
+      "Marker.java",
+      "auth.py",
+      "models.py"
+    ]
+  },
+  "graphifyignore_patterns": 1,
+  "skipped_sensitive": [
+    "secrets.env"
+  ],
+  "total_files": 4
+}
