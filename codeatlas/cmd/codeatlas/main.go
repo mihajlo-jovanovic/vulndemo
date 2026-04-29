@@ -28,6 +28,8 @@ func main() {
 		os.Exit(cli.RunExplainFromArgs(args, os.Stdout, os.Stderr))
 	case "query":
 		os.Exit(cli.RunQueryFromArgs(args, os.Stdout, os.Stderr))
+	case "update":
+		os.Exit(cli.RunUpdateFromArgs(args, os.Stdout, os.Stderr))
 	case "serve":
 		os.Exit(runServe(args))
 	case "--help", "-h", "help":
@@ -47,6 +49,7 @@ func printUsage() {
 	fmt.Fprintln(os.Stderr, `  codeatlas neighbors "<label>" [--graph PATH] [--relation FILTER]`)
 	fmt.Fprintln(os.Stderr, `  codeatlas explain "<label>" [--graph PATH]`)
 	fmt.Fprintln(os.Stderr, `  codeatlas query "<question>" [--graph PATH] [--dfs] [--depth N] [--budget T]`)
+	fmt.Fprintln(os.Stderr, "  codeatlas update [<path>] [--follow-symlinks]")
 	fmt.Fprintln(os.Stderr, "  codeatlas serve [--graph PATH]")
 	fmt.Fprintln(os.Stderr, "  codeatlas version")
 }
