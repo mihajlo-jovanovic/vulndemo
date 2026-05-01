@@ -1,10 +1,10 @@
 // Package detect implements the file-discovery walker described in
 // PORTING_IMPLEMENTATION_SPEC.md section 5.
 //
-// Reduced-scope: Python and Java source files only. Document, paper, image,
-// and video buckets from the Python implementation are dropped — the Go port
-// emits a single "code" bucket plus the sensitive-skip list and the
-// .graphifyignore pattern count.
+// Reduced-scope: Python, Java, and JavaScript source files only. Document,
+// paper, image, and video buckets from the Python implementation are
+// dropped — the Go port emits a single "code" bucket plus the
+// sensitive-skip list and the .graphifyignore pattern count.
 package detect
 
 import (
@@ -58,10 +58,18 @@ var skipFiles = map[string]struct{}{
 	"composer.lock": {}, "go.sum": {}, "go.work.sum": {},
 }
 
-// codeExtensions in scope for the Go reduced port — Python and Java only.
+// codeExtensions in scope for the Go reduced port — Python, Java, and
+// JavaScript. JS suffixes match Python's CODE_EXTENSIONS
+// (graphify/detect.py:21) intersected with `_DISPATCH`
+// (graphify/extract.py:3327-3329). `.cjs` is omitted because Python's
+// CODE_EXTENSIONS doesn't list it; including it here would emit files
+// Python's detector skipped and break detect parity.
 var codeExtensions = map[string]struct{}{
 	".py":   {},
 	".java": {},
+	".js":   {},
+	".jsx":  {},
+	".mjs":  {},
 }
 
 // Sensitive-file regexes match against the filename only (path.Base).

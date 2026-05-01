@@ -3,13 +3,15 @@
     "code": [
       "Auth.java",
       "Marker.java",
+      "app.js",
       "auth.py",
-      "models.py"
+      "models.py",
+      "utils.js"
     ]
   },
   "graphifyignore_patterns": 1,
   "skipped_sensitive": [
     "secrets.env"
   ],
-  "total_files": 4
+  "total_files": 6
 }

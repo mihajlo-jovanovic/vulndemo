@@ -1,0 +1,88 @@
+{
+  "directed": false,
+  "edges": [
+    {
+      "_src": "example_greeter",
+      "_tgt": "example_greeter_constructor",
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_greeter",
+      "source_file": "example.js",
+      "source_location": "L5",
+      "target": "example_greeter_constructor",
+      "weight": 1.0
+    },
+    {
+      "_src": "example_greeter",
+      "_tgt": "example_greeter_greet",
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_greeter",
+      "source_file": "example.js",
+      "source_location": "L8",
+      "target": "example_greeter_greet",
+      "weight": 1.0
+    },
+    {
+      "_src": "example_js",
+      "_tgt": "example_greeter",
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_greeter",
+      "source_file": "example.js",
+      "source_location": "L4",
+      "target": "example_js",
+      "weight": 1.0
+    },
+    {
+      "_src": "example_js",
+      "_tgt": "example_makegreeter",
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_js",
+      "source_file": "example.js",
+      "source_location": "L13",
+      "target": "example_makegreeter",
+      "weight": 1.0
+    }
+  ],
+  "graph": {},
+  "multigraph": false,
+  "nodes": [
+    {
+      "file_type": "code",
+      "id": "example_greeter",
+      "label": "Greeter",
+      "source_file": "example.js",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter_constructor",
+      "label": ".constructor()",
+      "source_file": "example.js",
+      "source_location": "L5"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter_greet",
+      "label": ".greet()",
+      "source_file": "example.js",
+      "source_location": "L8"
+    },
+    {
+      "file_type": "code",
+      "id": "example_js",
+      "label": "example.js",
+      "source_file": "example.js",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "example_makegreeter",
+      "label": "makeGreeter()",
+      "source_file": "example.js",
+      "source_location": "L13"
+    }
+  ]
+}

@@ -23,13 +23,11 @@ import (
 // `import static a.b.C.method`). For each indexed nodeID matching that
 // name, emit an edge `file_nid --imports--> nodeID`.
 //
-// **Bug preserved for parity (#502 tracked in spec §6):** the file_nid
-// here is `MakeID(path.stem)` rather than `MakeID(displayPath)`, which
-// produces edges whose source is not in the graph (e.g. `auth` instead
-// of `auth_java`). The build pass drops these as dangling — exactly as
-// in Python — so graph.json parity is unaffected. We could fix this in
-// Go, but doing so would diverge from the extract.json golden generated
-// by Python.
+// file_nid is `MakeID(displayPath)` — matches Python's
+// `_resolve_cross_file_java_imports` (graphify/extract.py:2835), which
+// uses `_make_id(str(path))`. Earlier Python versions used the stem
+// only; the Go port previously preserved that bug, but Python has since
+// fixed it.
 func ResolveCrossFileJavaImports(perFile []FileResult) []Edge {
 	nameToIDs := map[string][]string{}
 	for _, fr := range perFile {
@@ -64,8 +62,7 @@ func ResolveCrossFileJavaImports(perFile []FileResult) []Edge {
 		if fr.Suffix != ".java" {
 			continue
 		}
-		// Bug preserved: stem-only file_nid.
-		fileNID := build.MakeID(pythonStem(fr.SourceFile))
+		fileNID := build.MakeID(fr.SourceFile)
 
 		src, err := os.ReadFile(fr.AbsolutePath)
 		if err != nil {

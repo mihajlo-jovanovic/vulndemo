@@ -8,7 +8,7 @@ import (
 	"github.com/mihajlo-jovanovic/codeatlas/internal/serve"
 )
 
-const version = "0.0.0-phase6"
+const version = "0.0.0-phase8"
 
 func main() {
 	if len(os.Args) < 2 {

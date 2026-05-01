@@ -1,0 +1,10 @@
+{
+  "files": {
+    "code": [
+      "example.js"
+    ]
+  },
+  "graphifyignore_patterns": 0,
+  "skipped_sensitive": [],
+  "total_files": 1
+}

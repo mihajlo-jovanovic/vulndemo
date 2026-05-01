@@ -2,6 +2,73 @@
   "directed": false,
   "edges": [
     {
+      "_src": "app_app",
+      "_tgt": "app_app_constructor",
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "app_app",
+      "source_file": "app.js",
+      "source_location": "L4",
+      "target": "app_app_constructor",
+      "weight": 1.0
+    },
+    {
+      "_src": "app_app",
+      "_tgt": "app_app_run",
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "app_app",
+      "source_file": "app.js",
+      "source_location": "L7",
+      "target": "app_app_run",
+      "weight": 1.0
+    },
+    {
+      "_src": "app_js",
+      "_tgt": "app_app",
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "app_app",
+      "source_file": "app.js",
+      "source_location": "L3",
+      "target": "app_js",
+      "weight": 1.0
+    },
+    {
+      "_src": "app_start",
+      "_tgt": "app_app_run",
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "source": "app_app_run",
+      "source_file": "app.js",
+      "source_location": "L14",
+      "target": "app_start",
+      "weight": 1.0
+    },
+    {
+      "_src": "app_app_run",
+      "_tgt": "utils_helper",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "relation": "calls",
+      "source": "app_app_run",
+      "source_file": "app.js",
+      "source_location": "L8",
+      "target": "utils_helper",
+      "weight": 1.0
+    },
+    {
+      "_src": "app_js",
+      "_tgt": "app_start",
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "app_js",
+      "source_file": "app.js",
+      "source_location": "L12",
+      "target": "app_start",
+      "weight": 1.0
+    },
+    {
       "_src": "auth_auth",
       "_tgt": "auth_auth_issue",
       "confidence": "EXTRACTED",
@@ -103,6 +170,18 @@
       "weight": 1.0
     },
     {
+      "_src": "auth_java",
+      "_tgt": "marker_marker",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "relation": "imports",
+      "source": "auth_java",
+      "source_file": "Auth.java",
+      "source_location": "L1",
+      "target": "marker_marker",
+      "weight": 1.0
+    },
+    {
       "_src": "auth_py",
       "_tgt": "models_py",
       "confidence": "EXTRACTED",
@@ -200,11 +279,57 @@
       "source_location": "L2",
       "target": "models_user_init",
       "weight": 1.0
+    },
+    {
+      "_src": "utils_js",
+      "_tgt": "utils_helper",
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "utils_helper",
+      "source_file": "utils.js",
+      "source_location": "L1",
+      "target": "utils_js",
+      "weight": 1.0
     }
   ],
   "graph": {},
   "multigraph": false,
   "nodes": [
+    {
+      "file_type": "code",
+      "id": "app_app",
+      "label": "App",
+      "source_file": "app.js",
+      "source_location": "L3"
+    },
+    {
+      "file_type": "code",
+      "id": "app_app_constructor",
+      "label": ".constructor()",
+      "source_file": "app.js",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "app_app_run",
+      "label": ".run()",
+      "source_file": "app.js",
+      "source_location": "L7"
+    },
+    {
+      "file_type": "code",
+      "id": "app_js",
+      "label": "app.js",
+      "source_file": "app.js",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "app_start",
+      "label": "start()",
+      "source_file": "app.js",
+      "source_location": "L12"
+    },
     {
       "file_type": "code",
       "id": "auth_auth",
@@ -323,6 +448,20 @@
       "label": ".__init__()",
       "source_file": "models.py",
       "source_location": "L2"
+    },
+    {
+      "file_type": "code",
+      "id": "utils_helper",
+      "label": "helper()",
+      "source_file": "utils.js",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "utils_js",
+      "label": "utils.js",
+      "source_file": "utils.js",
+      "source_location": "L1"
     }
   ]
 }

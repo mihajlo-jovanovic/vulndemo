@@ -1,0 +1,97 @@
+{
+  "edges": [
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_greeter",
+      "source_file": "example.js",
+      "source_location": "L5",
+      "target": "example_greeter_constructor",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "method",
+      "source": "example_greeter",
+      "source_file": "example.js",
+      "source_location": "L8",
+      "target": "example_greeter_greet",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_js",
+      "source_file": "example.js",
+      "source_location": "L4",
+      "target": "example_greeter",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "contains",
+      "source": "example_js",
+      "source_file": "example.js",
+      "source_location": "L13",
+      "target": "example_makegreeter",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports_from",
+      "source": "example_js",
+      "source_file": "example.js",
+      "source_location": "L2",
+      "target": "react",
+      "weight": 1.0
+    },
+    {
+      "confidence": "EXTRACTED",
+      "relation": "imports_from",
+      "source": "example_js",
+      "source_file": "example.js",
+      "source_location": "L1",
+      "target": "utils",
+      "weight": 1.0
+    }
+  ],
+  "input_tokens": 0,
+  "nodes": [
+    {
+      "file_type": "code",
+      "id": "example_greeter",
+      "label": "Greeter",
+      "source_file": "example.js",
+      "source_location": "L4"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter_constructor",
+      "label": ".constructor()",
+      "source_file": "example.js",
+      "source_location": "L5"
+    },
+    {
+      "file_type": "code",
+      "id": "example_greeter_greet",
+      "label": ".greet()",
+      "source_file": "example.js",
+      "source_location": "L8"
+    },
+    {
+      "file_type": "code",
+      "id": "example_js",
+      "label": "example.js",
+      "source_file": "example.js",
+      "source_location": "L1"
+    },
+    {
+      "file_type": "code",
+      "id": "example_makegreeter",
+      "label": "makeGreeter()",
+      "source_file": "example.js",
+      "source_location": "L13"
+    }
+  ],
+  "output_tokens": 0
+}

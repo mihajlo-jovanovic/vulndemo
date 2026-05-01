@@ -10,6 +10,7 @@ package graph
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
 )
 
 // Node holds a string ID plus an arbitrary attribute map. Common attrs:
@@ -37,8 +38,9 @@ type Graph struct {
 	nodes     map[string]*Node
 	nodeOrder []string
 
-	edges    []*Edge
-	edgeIdx  map[edgeKey]int // index into edges; canonicalized for undirected
+	edges   []*Edge
+	edgeIdx map[edgeKey]int             // index into edges; canonicalized for undirected
+	adj     map[string]map[string]*Edge // src -> tgt -> edge (undirected: both directions)
 }
 
 type edgeKey struct{ a, b string }
@@ -50,6 +52,7 @@ func New(directed bool) *Graph {
 		GraphAttrs: map[string]any{},
 		nodes:      map[string]*Node{},
 		edgeIdx:    map[edgeKey]int{},
+		adj:        map[string]map[string]*Edge{},
 	}
 }
 
@@ -101,8 +104,29 @@ func (g *Graph) AddEdge(src, tgt string, attrs map[string]any) {
 	for k, v := range attrs {
 		cp[k] = v
 	}
-	g.edges = append(g.edges, &Edge{Source: src, Target: tgt, Attrs: cp})
+	e := &Edge{Source: src, Target: tgt, Attrs: cp}
+	g.edges = append(g.edges, e)
 	g.edgeIdx[key] = len(g.edges) - 1
+	g.indexEdge(e)
+}
+
+// indexEdge records the edge in the adjacency map. For undirected graphs both
+// directions are written; for directed graphs only src→tgt.
+func (g *Graph) indexEdge(e *Edge) {
+	m, ok := g.adj[e.Source]
+	if !ok {
+		m = map[string]*Edge{}
+		g.adj[e.Source] = m
+	}
+	m[e.Target] = e
+	if !g.Directed {
+		m, ok := g.adj[e.Target]
+		if !ok {
+			m = map[string]*Edge{}
+			g.adj[e.Target] = m
+		}
+		m[e.Source] = e
+	}
 }
 
 func (g *Graph) canonicalKey(src, tgt string) edgeKey {
@@ -147,20 +171,12 @@ func (g *Graph) Neighbors(id string) []string {
 	if _, ok := g.nodes[id]; !ok {
 		return nil
 	}
-	seen := map[string]struct{}{}
-	for _, e := range g.edges {
-		switch {
-		case e.Source == id:
-			seen[e.Target] = struct{}{}
-		case e.Target == id:
-			seen[e.Source] = struct{}{}
-		}
-	}
-	out := make([]string, 0, len(seen))
-	for n := range seen {
+	nbrs := g.adj[id]
+	out := make([]string, 0, len(nbrs))
+	for n := range nbrs {
 		out = append(out, n)
 	}
-	sortStrings(out)
+	sort.Strings(out)
 	return out
 }
 
@@ -168,28 +184,28 @@ func (g *Graph) Neighbors(id string) []string {
 // `Graph.degree` semantics, which counts neighbors not edges in a simple
 // graph).
 func (g *Graph) Degree(id string) int {
-	return len(g.Neighbors(id))
+	if _, ok := g.nodes[id]; !ok {
+		return 0
+	}
+	return len(g.adj[id])
 }
 
 // EdgeBetween returns the (first) edge between u and v in either direction.
 // Useful for rendering — codeatlas graphs are simple, so there's at most one.
 func (g *Graph) EdgeBetween(u, v string) (*Edge, bool) {
-	for _, e := range g.edges {
-		if (e.Source == u && e.Target == v) || (e.Source == v && e.Target == u) {
+	if nbrs, ok := g.adj[u]; ok {
+		if e, ok := nbrs[v]; ok {
 			return e, true
 		}
 	}
-	return nil, false
-}
-
-func sortStrings(s []string) {
-	// Inline insertion sort — stable, no extra import for small N typical
-	// of node neighborhoods.
-	for i := 1; i < len(s); i++ {
-		for j := i; j > 0 && s[j-1] > s[j]; j-- {
-			s[j-1], s[j] = s[j], s[j-1]
+	if g.Directed {
+		if nbrs, ok := g.adj[v]; ok {
+			if e, ok := nbrs[u]; ok {
+				return e, true
+			}
 		}
 	}
+	return nil, false
 }
 
 // RemoveNode removes a node and all edges touching it.
@@ -203,6 +219,10 @@ func (g *Graph) RemoveNode(id string) {
 			g.nodeOrder = append(g.nodeOrder[:i], g.nodeOrder[i+1:]...)
 			break
 		}
+	}
+	delete(g.adj, id)
+	for _, m := range g.adj {
+		delete(m, id)
 	}
 	kept := g.edges[:0]
 	g.edgeIdx = map[edgeKey]int{}

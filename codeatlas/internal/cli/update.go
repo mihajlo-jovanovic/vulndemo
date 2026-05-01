@@ -1,14 +1,12 @@
 package cli
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 
-	"github.com/mihajlo-jovanovic/codeatlas/internal/build"
 	"github.com/mihajlo-jovanovic/codeatlas/internal/canonical"
 	"github.com/mihajlo-jovanovic/codeatlas/internal/detect"
 	"github.com/mihajlo-jovanovic/codeatlas/internal/extract"
@@ -77,13 +75,7 @@ func RunUpdateFromArgs(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 
-	extraction, err := extractionToMap(extracted)
-	if err != nil {
-		fmt.Fprintf(stderr, "error: %s\n", err.Error())
-		return 1
-	}
-
-	g := build.BuildFromJSON(extraction, false)
+	g := buildFromExtraction(extracted, false)
 	nodeCount := g.NumNodes()
 	edgeCount := g.NumEdges()
 
@@ -92,14 +84,7 @@ func RunUpdateFromArgs(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "error: %s\n", err.Error())
 		return 1
 	}
-	dec := json.NewDecoder(bytes.NewReader(graphRaw))
-	dec.UseNumber()
-	var parsed any
-	if err := dec.Decode(&parsed); err != nil {
-		fmt.Fprintf(stderr, "error: %s\n", err.Error())
-		return 1
-	}
-	canonBytes, err := canonical.Normalize(parsed, canonical.Default(absRoot))
+	canonBytes, err := canonical.NormalizeBytes(graphRaw, canonical.Default(absRoot))
 	if err != nil {
 		fmt.Fprintf(stderr, "error: %s\n", err.Error())
 		return 1
@@ -143,22 +128,6 @@ func resolveUpdateRoot(positional string) string {
 		}
 	}
 	return "."
-}
-
-// extractionToMap round-trips an *extract.Result through JSON so build
-// can consume it as a map[string]any (same trick as fileResultToCachedDict).
-func extractionToMap(r *extract.Result) (map[string]any, error) {
-	data, err := json.Marshal(r)
-	if err != nil {
-		return nil, err
-	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	var out map[string]any
-	if err := dec.Decode(&out); err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 // writeGraphJSON writes graph.json atomically: write tmp, then rename.

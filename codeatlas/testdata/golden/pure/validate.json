@@ -94,7 +94,7 @@
         "edges": []
       },
       "expected": [
-        "Node 0 (id='a') has invalid file_type 'weird' - must be one of ['code', 'document', 'image', 'paper', 'rationale']"
+        "Node 0 (id='a') has invalid file_type 'weird' - must be one of ['code', 'concept', 'document', 'image', 'paper', 'rationale']"
       ]
     },
     {

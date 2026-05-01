@@ -35,15 +35,30 @@ func TestExtract_SingleJavaParity(t *testing.T) {
 	})
 }
 
+// TestExtract_SingleJavaScriptParity runs the Go extractor against the
+// single_javascript fixture and diffs canonical output against extract.json.
+func TestExtract_SingleJavaScriptParity(t *testing.T) {
+	fixtureRoot := absFixture(t, "single_javascript")
+	jsPath := filepath.Join(fixtureRoot, "example.js")
+
+	withClearCache(t, fixtureRoot, func() {
+		gotJSON := runExtract(t, []string{jsPath}, fixtureRoot)
+		assertGoldenMatches(t, gotJSON, "single_javascript")
+	})
+}
+
 // TestExtract_CorpusSimpleParity runs full mixed-language extraction over
-// corpus_simple (Python + Java) and diffs the entire extract.json golden.
+// corpus_simple (Python + Java + JavaScript) and diffs the entire
+// extract.json golden.
 func TestExtract_CorpusSimpleParity(t *testing.T) {
 	fixtureRoot := absFixture(t, "corpus_simple")
 	paths := []string{
 		filepath.Join(fixtureRoot, "Auth.java"),
 		filepath.Join(fixtureRoot, "Marker.java"),
+		filepath.Join(fixtureRoot, "app.js"),
 		filepath.Join(fixtureRoot, "auth.py"),
 		filepath.Join(fixtureRoot, "models.py"),
+		filepath.Join(fixtureRoot, "utils.js"),
 	}
 
 	withClearCache(t, fixtureRoot, func() {

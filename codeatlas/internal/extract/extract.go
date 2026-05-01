@@ -46,6 +46,8 @@ func Extract(paths []string, cacheRoot string) (*Result, error) {
 			result = ExtractPython(absPath, displayPath)
 		case ".java":
 			result = ExtractJava(absPath, displayPath)
+		case ".js", ".jsx", ".mjs":
+			result = ExtractJavaScript(absPath, displayPath)
 		default:
 			// Silently skip unknown extensions — matches Python's dispatch miss.
 			continue
@@ -73,6 +75,9 @@ func Extract(paths []string, cacheRoot string) (*Result, error) {
 
 	javaEdges := ResolveCrossFileJavaImports(perFile)
 	allEdges = append(allEdges, javaEdges...)
+
+	jsEdges := ResolveCrossFileJavaScriptImports(perFile)
+	allEdges = append(allEdges, jsEdges...)
 
 	// Cross-file calls: resolve each unresolved RawCall against a global
 	// label-to-nid index. The lookup key is the same one each per-file

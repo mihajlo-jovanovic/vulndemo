@@ -46,13 +46,36 @@ func Default(root string) Options {
 // Normalize takes an unmarshalled JSON value and returns the canonical JSON
 // bytes (indented, trailing newline, sorted keys). The input is not mutated;
 // a deep copy is produced internally.
+//
+// Callers that own freshly-decoded JSON should prefer NormalizeBytes, which
+// skips the defensive clone.
 func Normalize(data any, opts Options) ([]byte, error) {
 	clone, err := deepClone(data)
 	if err != nil {
 		return nil, err
 	}
-	clone = relativize(clone, opts.Root)
-	if obj, ok := clone.(map[string]any); ok {
+	return normalizeInPlace(clone, opts)
+}
+
+// NormalizeBytes decodes the input JSON, applies the canonicalization
+// pipeline in-place, and returns canonical bytes. The decoded tree is
+// discarded after encoding, so no defensive clone is required.
+func NormalizeBytes(data []byte, opts Options) ([]byte, error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	// Preserve textual number form so Marshal of float64 vs int integers
+	// (e.g. 1.0 vs 1) matches the producer's intent on round-trip.
+	dec.UseNumber()
+	var tree any
+	if err := dec.Decode(&tree); err != nil {
+		return nil, err
+	}
+	return normalizeInPlace(tree, opts)
+}
+
+// normalizeInPlace runs the canonicalization pipeline; it MAY mutate `tree`.
+func normalizeInPlace(tree any, opts Options) ([]byte, error) {
+	tree = relativize(tree, opts.Root)
+	if obj, ok := tree.(map[string]any); ok {
 		// links → edges
 		if _, hasEdges := obj["edges"]; !hasEdges {
 			if links, hasLinks := obj["links"]; hasLinks {
@@ -80,7 +103,7 @@ func Normalize(data any, opts Options) ([]byte, error) {
 		}
 		sortDetectLists(obj)
 	}
-	sorted := sortKeys(clone)
+	sorted := sortKeys(tree)
 
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)

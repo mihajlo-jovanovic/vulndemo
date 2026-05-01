@@ -10,7 +10,7 @@ import (
 
 var (
 	validFileTypes = map[string]bool{
-		"code": true, "document": true, "paper": true, "image": true, "rationale": true,
+		"code": true, "document": true, "paper": true, "image": true, "rationale": true, "concept": true,
 	}
 	validConfidences = map[string]bool{
 		"EXTRACTED": true, "INFERRED": true, "AMBIGUOUS": true,
