@@ -46,7 +46,12 @@
         "label":           { "type": "string" },
         "file_type":       { "$ref": "#/$defs/FileType" },
         "source_file":     { "type": "string" },
-        "source_location": { "type": "string" }
+        "source_location": { "type": "string" },
+        "annotations": {
+          "type": "array",
+          "description": "Verbatim source text of annotations / decorators on the declaration, in source order. Optional — omitted when none.",
+          "items": { "type": "string" }
+        }
       },
       "additionalProperties": true
     },

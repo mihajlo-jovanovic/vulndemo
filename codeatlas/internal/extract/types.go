@@ -18,6 +18,12 @@ type Node struct {
 	FileType       string `json:"file_type"`
 	SourceFile     string `json:"source_file"`
 	SourceLocation string `json:"source_location"`
+	// Annotations is the verbatim source text of the language-level
+	// annotations / decorators on the declaration this node represents,
+	// in source order. Optional: a nil or empty slice serializes to
+	// nothing via omitempty, so un-annotated declarations stay
+	// byte-identical (mirrors the ConfidenceScore precedent above).
+	Annotations []string `json:"annotations,omitempty"`
 }
 
 // Edge is a single emitted graph edge.

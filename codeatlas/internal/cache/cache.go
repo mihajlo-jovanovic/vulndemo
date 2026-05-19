@@ -15,6 +15,23 @@ import (
 	"strings"
 )
 
+// extractorVersion is mixed into the cache entry *filename* — never into
+// FileHash. FileHash is parity-locked to Python's
+// graphify.cache.file_hash (TestFileHash_GoldenTable), so changing it
+// would break that golden. Versioning the filename instead fully
+// invalidates entries written by an older binary without touching the
+// hash contract. Bump whenever the per-file extraction output shape
+// changes so stale entries don't mask new fields.
+//
+//	v2 — adds the optional Node.annotations attribute.
+const extractorVersion = "v2"
+
+// cacheEntryName is the on-disk filename for a cache entry: the
+// content+path hash, the extractor version, then ".json".
+func cacheEntryName(hash string) string {
+	return hash + "." + extractorVersion + ".json"
+}
+
 // FileHash returns the SHA256 of (file_content || 0x00 || rel_path_string).
 //
 // rel_path is `path` made relative to `root` if possible, otherwise the
@@ -127,7 +144,7 @@ func LoadCached(path, root string) (map[string]any, bool) {
 	if err != nil {
 		return nil, false
 	}
-	entry := filepath.Join(dir, h+".json")
+	entry := filepath.Join(dir, cacheEntryName(h))
 	data, err := os.ReadFile(entry)
 	if err != nil {
 		return nil, false
@@ -139,9 +156,10 @@ func LoadCached(path, root string) (map[string]any, bool) {
 	return out, true
 }
 
-// SaveCached writes `result` to <root>/graphify-out/cache/<hash>.json.
+// SaveCached writes `result` to
+// <root>/graphify-out/cache/<hash>.<extractorVersion>.json.
 //
-// Atomic: writes to <hash>.json.tmp then renames. Falls back to copy+delete
+// Atomic: writes to <entry>.tmp then renames. Falls back to copy+delete
 // on Windows EACCES.
 //
 // No-op if `path` is not a regular file (defends against directory-typed
@@ -163,7 +181,7 @@ func SaveCached(path string, result map[string]any, root string) error {
 	if err != nil {
 		return err
 	}
-	entry := filepath.Join(dir, h+".json")
+	entry := filepath.Join(dir, cacheEntryName(h))
 	tmp := entry + ".tmp"
 
 	data, err := json.Marshal(result)

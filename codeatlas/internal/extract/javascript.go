@@ -48,7 +48,7 @@ func ExtractJavaScript(absPath, displayPath string) FileResult {
 	seenIDs := map[string]struct{}{}
 	functionBodies := []functionBody{}
 
-	addNode := func(nid, label string, line int) {
+	addNodeWithAnnotations := func(nid, label string, line int, anns []string) {
 		if _, ok := seenIDs[nid]; ok {
 			return
 		}
@@ -59,7 +59,11 @@ func ExtractJavaScript(absPath, displayPath string) FileResult {
 			FileType:       "code",
 			SourceFile:     displayPath,
 			SourceLocation: lineLabel(line),
+			Annotations:    anns,
 		})
+	}
+	addNode := func(nid, label string, line int) {
+		addNodeWithAnnotations(nid, label, line, nil)
 	}
 	addEdge := func(srcID, tgtID, relation string, line int, confidence string, weight json.Number) {
 		edges = append(edges, Edge{
@@ -78,16 +82,17 @@ func ExtractJavaScript(absPath, displayPath string) FileResult {
 	addNode(fileNID, fileLabel, 1)
 
 	ctx := &jsWalkCtx{
-		stem:           stem,
-		fileNID:        fileNID,
-		displayPath:    displayPath,
-		src:            str,
-		nodes:          &nodes,
-		edges:          &edges,
-		seenIDs:        seenIDs,
-		functionBodies: &functionBodies,
-		addNode:        addNode,
-		addEdge:        addEdge,
+		stem:                   stem,
+		fileNID:                fileNID,
+		displayPath:            displayPath,
+		src:                    str,
+		nodes:                  &nodes,
+		edges:                  &edges,
+		seenIDs:                seenIDs,
+		functionBodies:         &functionBodies,
+		addNode:                addNode,
+		addNodeWithAnnotations: addNodeWithAnnotations,
+		addEdge:                addEdge,
 	}
 
 	root := tree.RootNode()
@@ -146,16 +151,17 @@ func isJSSuffix(s string) bool {
 // ── walk plumbing ──────────────────────────────────────────────────────────
 
 type jsWalkCtx struct {
-	stem           string
-	fileNID        string
-	displayPath    string
-	src            sourceText
-	nodes          *[]Node
-	edges          *[]Edge
-	seenIDs        map[string]struct{}
-	functionBodies *[]functionBody
-	addNode        func(nid, label string, line int)
-	addEdge        func(src, tgt, relation string, line int, confidence string, weight json.Number)
+	stem                   string
+	fileNID                string
+	displayPath            string
+	src                    sourceText
+	nodes                  *[]Node
+	edges                  *[]Edge
+	seenIDs                map[string]struct{}
+	functionBodies         *[]functionBody
+	addNode                func(nid, label string, line int)
+	addNodeWithAnnotations func(nid, label string, line int, anns []string)
+	addEdge                func(src, tgt, relation string, line int, confidence string, weight json.Number)
 }
 
 func walkJS(node *ts.Node, parentClassNID string, ctx *jsWalkCtx) {
@@ -195,7 +201,7 @@ func handleJSClass(node *ts.Node, ctx *jsWalkCtx) {
 	}
 	classNID := build.MakeID(ctx.stem, className)
 	line := int(node.StartPosition().Row) + 1
-	ctx.addNode(classNID, className, line)
+	ctx.addNodeWithAnnotations(classNID, className, line, readJSAnnotations(node, ctx.src))
 	ctx.addEdge(ctx.fileNID, classNID, "contains", line, "EXTRACTED", edgeWeight)
 
 	body := node.ChildByFieldName("body")
@@ -278,16 +284,17 @@ func handleJSLexicalDeclaration(node *ts.Node, ctx *jsWalkCtx) bool {
 
 func emitJSFunctionNode(funcName string, node *ts.Node, parentClassNID string, ctx *jsWalkCtx) {
 	line := int(node.StartPosition().Row) + 1
+	anns := readJSAnnotations(node, ctx.src)
 	var funcNID, funcLabel string
 	if parentClassNID != "" {
 		funcNID = build.MakeID(parentClassNID, funcName)
 		funcLabel = "." + funcName + "()"
-		ctx.addNode(funcNID, funcLabel, line)
+		ctx.addNodeWithAnnotations(funcNID, funcLabel, line, anns)
 		ctx.addEdge(parentClassNID, funcNID, "method", line, "EXTRACTED", edgeWeight)
 	} else {
 		funcNID = build.MakeID(ctx.stem, funcName)
 		funcLabel = funcName + "()"
-		ctx.addNode(funcNID, funcLabel, line)
+		ctx.addNodeWithAnnotations(funcNID, funcLabel, line, anns)
 		ctx.addEdge(ctx.fileNID, funcNID, "contains", line, "EXTRACTED", edgeWeight)
 	}
 	if body := node.ChildByFieldName("body"); body != nil {
@@ -400,6 +407,32 @@ func walkJSCalls(
 	for i := 0; i < int(node.ChildCount()); i++ {
 		walkJSCalls(node.Child(uint(i)), callerNID, src, displayPath, labelToNID, edges, rawCalls, seenPairs)
 	}
+}
+
+// readJSAnnotations returns the verbatim source for every ES decorator
+// applied to a class or method declaration, in source order. Returns nil
+// (not an empty slice) when there are none so the JSON serializer drops
+// the field via `omitempty`.
+//
+// Unlike Python, tree-sitter-javascript does NOT wrap decorated
+// declarations in a parent node: `decorator` nodes are direct named
+// children of `class_declaration` / `method_definition`, preceding
+// `name` (verified by TestTreeSitterJavaScriptDecoratorSmoke against the
+// pinned grammar). `function_declaration` never carries decorators in
+// standard ES, so this safely returns nil for plain functions.
+func readJSAnnotations(decl *ts.Node, src sourceText) []string {
+	var out []string
+	for i := 0; i < int(decl.NamedChildCount()); i++ {
+		child := decl.NamedChild(uint(i))
+		if child.Kind() != "decorator" {
+			continue
+		}
+		text := strings.TrimSpace(src.read(child))
+		if text != "" {
+			out = append(out, text)
+		}
+	}
+	return out
 }
 
 // jsResolveCallee reads the called name from a call_expression's

@@ -43,7 +43,7 @@ func ExtractPython(absPath, displayPath string) FileResult {
 	seenIDs := map[string]struct{}{}
 	functionBodies := []functionBody{}
 
-	addNode := func(nid, label string, line int) {
+	addNodeWithAnnotations := func(nid, label string, line int, anns []string) {
 		if _, ok := seenIDs[nid]; ok {
 			return
 		}
@@ -54,7 +54,11 @@ func ExtractPython(absPath, displayPath string) FileResult {
 			FileType:       "code",
 			SourceFile:     displayPath,
 			SourceLocation: lineLabel(line),
+			Annotations:    anns,
 		})
+	}
+	addNode := func(nid, label string, line int) {
+		addNodeWithAnnotations(nid, label, line, nil)
 	}
 
 	addEdge := func(srcID, tgtID, relation string, line int, confidence string, weight json.Number) {
@@ -75,16 +79,17 @@ func ExtractPython(absPath, displayPath string) FileResult {
 
 	root := tree.RootNode()
 	walkPython(root, "", &pythonWalkCtx{
-		stem:           stem,
-		fileNID:        fileNID,
-		displayPath:    displayPath,
-		src:            str,
-		nodes:          &nodes,
-		edges:          &edges,
-		seenIDs:        seenIDs,
-		functionBodies: &functionBodies,
-		addNode:        addNode,
-		addEdge:        addEdge,
+		stem:                   stem,
+		fileNID:                fileNID,
+		displayPath:            displayPath,
+		src:                    str,
+		nodes:                  &nodes,
+		edges:                  &edges,
+		seenIDs:                seenIDs,
+		functionBodies:         &functionBodies,
+		addNode:                addNode,
+		addNodeWithAnnotations: addNodeWithAnnotations,
+		addEdge:                addEdge,
 	})
 
 	// Call-graph pass: walk every function body looking for call nodes.
@@ -127,16 +132,17 @@ func ExtractPython(absPath, displayPath string) FileResult {
 // ── walk plumbing ──────────────────────────────────────────────────────────
 
 type pythonWalkCtx struct {
-	stem           string
-	fileNID        string
-	displayPath    string
-	src            sourceText
-	nodes          *[]Node
-	edges          *[]Edge
-	seenIDs        map[string]struct{}
-	functionBodies *[]functionBody
-	addNode        func(nid, label string, line int)
-	addEdge        func(src, tgt, relation string, line int, confidence string, weight json.Number)
+	stem                   string
+	fileNID                string
+	displayPath            string
+	src                    sourceText
+	nodes                  *[]Node
+	edges                  *[]Edge
+	seenIDs                map[string]struct{}
+	functionBodies         *[]functionBody
+	addNode                func(nid, label string, line int)
+	addNodeWithAnnotations func(nid, label string, line int, anns []string)
+	addEdge                func(src, tgt, relation string, line int, confidence string, weight json.Number)
 }
 
 type functionBody struct {
@@ -175,7 +181,7 @@ func handlePythonClass(node *ts.Node, ctx *pythonWalkCtx) {
 	className := ctx.src.read(nameNode)
 	classNID := build.MakeID(ctx.stem, className)
 	line := int(node.StartPosition().Row) + 1
-	ctx.addNode(classNID, className, line)
+	ctx.addNodeWithAnnotations(classNID, className, line, readPythonAnnotations(node, ctx.src))
 	ctx.addEdge(ctx.fileNID, classNID, "contains", line, "EXTRACTED", edgeWeight)
 
 	// Inheritance: superclasses field → identifier children → emit
@@ -227,16 +233,17 @@ func handlePythonFunction(node *ts.Node, parentClassNID string, ctx *pythonWalkC
 		return
 	}
 	line := int(node.StartPosition().Row) + 1
+	anns := readPythonAnnotations(node, ctx.src)
 	var funcNID, funcLabel string
 	if parentClassNID != "" {
 		funcNID = build.MakeID(parentClassNID, funcName)
 		funcLabel = "." + funcName + "()"
-		ctx.addNode(funcNID, funcLabel, line)
+		ctx.addNodeWithAnnotations(funcNID, funcLabel, line, anns)
 		ctx.addEdge(parentClassNID, funcNID, "method", line, "EXTRACTED", edgeWeight)
 	} else {
 		funcNID = build.MakeID(ctx.stem, funcName)
 		funcLabel = funcName + "()"
-		ctx.addNode(funcNID, funcLabel, line)
+		ctx.addNodeWithAnnotations(funcNID, funcLabel, line, anns)
 		ctx.addEdge(ctx.fileNID, funcNID, "contains", line, "EXTRACTED", edgeWeight)
 	}
 	if body := node.ChildByFieldName("body"); body != nil {
@@ -367,6 +374,39 @@ func pythonResolveCallee(node *ts.Node, src sourceText) string {
 		}
 	}
 	return ""
+}
+
+// readPythonAnnotations returns the verbatim source for every decorator
+// applied to a class/function definition, in source order. Returns nil
+// (not an empty slice) when there are none so the JSON serializer drops
+// the field via `omitempty`.
+//
+// Decorated definitions are wrapped by tree-sitter-python in a
+// `decorated_definition` parent whose `decorator` children precede the
+// inner `class_definition` / `function_definition`. We reach the wrapper
+// via `decl.Parent()` (option B in the feature plan — no walker-dispatch
+// change). Bare (un-decorated) definitions have no such wrapper.
+//
+// The grammar absorbs the decorator's trailing line terminator into the
+// `decorator` node, so the slice can include a trailing newline;
+// strings.TrimSpace drops it (and any indentation).
+func readPythonAnnotations(decl *ts.Node, src sourceText) []string {
+	parent := decl.Parent()
+	if parent == nil || parent.Kind() != "decorated_definition" {
+		return nil
+	}
+	var out []string
+	for i := 0; i < int(parent.NamedChildCount()); i++ {
+		child := parent.NamedChild(uint(i))
+		if child.Kind() != "decorator" {
+			continue
+		}
+		text := strings.TrimSpace(src.read(child))
+		if text != "" {
+			out = append(out, text)
+		}
+	}
+	return out
 }
 
 // pythonStem returns the stem (filename without extension) of a path.

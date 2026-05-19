@@ -45,7 +45,7 @@ func ExtractJava(absPath, displayPath string) FileResult {
 	seenIDs := map[string]struct{}{}
 	functionBodies := []functionBody{}
 
-	addNode := func(nid, label string, line int) {
+	addNodeWithAnnotations := func(nid, label string, line int, anns []string) {
 		if _, ok := seenIDs[nid]; ok {
 			return
 		}
@@ -56,7 +56,11 @@ func ExtractJava(absPath, displayPath string) FileResult {
 			FileType:       "code",
 			SourceFile:     displayPath,
 			SourceLocation: lineLabel(line),
+			Annotations:    anns,
 		})
+	}
+	addNode := func(nid, label string, line int) {
+		addNodeWithAnnotations(nid, label, line, nil)
 	}
 	addEdge := func(srcID, tgtID, relation string, line int, confidence string, weight json.Number) {
 		edges = append(edges, Edge{
@@ -75,16 +79,17 @@ func ExtractJava(absPath, displayPath string) FileResult {
 	addNode(fileNID, fileLabel, 1)
 
 	ctx := &javaWalkCtx{
-		stem:           stem,
-		fileNID:        fileNID,
-		displayPath:    displayPath,
-		src:            str,
-		nodes:          &nodes,
-		edges:          &edges,
-		seenIDs:        seenIDs,
-		functionBodies: &functionBodies,
-		addNode:        addNode,
-		addEdge:        addEdge,
+		stem:                   stem,
+		fileNID:                fileNID,
+		displayPath:            displayPath,
+		src:                    str,
+		nodes:                  &nodes,
+		edges:                  &edges,
+		seenIDs:                seenIDs,
+		functionBodies:         &functionBodies,
+		addNode:                addNode,
+		addNodeWithAnnotations: addNodeWithAnnotations,
+		addEdge:                addEdge,
 	}
 
 	root := tree.RootNode()
@@ -132,16 +137,17 @@ func ExtractJava(absPath, displayPath string) FileResult {
 // ── walk plumbing ──────────────────────────────────────────────────────────
 
 type javaWalkCtx struct {
-	stem           string
-	fileNID        string
-	displayPath    string
-	src            sourceText
-	nodes          *[]Node
-	edges          *[]Edge
-	seenIDs        map[string]struct{}
-	functionBodies *[]functionBody
-	addNode        func(nid, label string, line int)
-	addEdge        func(src, tgt, relation string, line int, confidence string, weight json.Number)
+	stem                   string
+	fileNID                string
+	displayPath            string
+	src                    sourceText
+	nodes                  *[]Node
+	edges                  *[]Edge
+	seenIDs                map[string]struct{}
+	functionBodies         *[]functionBody
+	addNode                func(nid, label string, line int)
+	addNodeWithAnnotations func(nid, label string, line int, anns []string)
+	addEdge                func(src, tgt, relation string, line int, confidence string, weight json.Number)
 }
 
 func walkJava(node *ts.Node, parentClassNID string, ctx *javaWalkCtx) {
@@ -173,7 +179,7 @@ func handleJavaClassOrInterface(node *ts.Node, ctx *javaWalkCtx) {
 	}
 	classNID := build.MakeID(ctx.stem, className)
 	line := int(node.StartPosition().Row) + 1
-	ctx.addNode(classNID, className, line)
+	ctx.addNodeWithAnnotations(classNID, className, line, readJavaAnnotations(node, ctx.src))
 	ctx.addEdge(ctx.fileNID, classNID, "contains", line, "EXTRACTED", edgeWeight)
 
 	body := node.ChildByFieldName("body")
@@ -202,16 +208,17 @@ func handleJavaMethod(node *ts.Node, parentClassNID string, ctx *javaWalkCtx) {
 		return
 	}
 	line := int(node.StartPosition().Row) + 1
+	anns := readJavaAnnotations(node, ctx.src)
 	var funcNID, funcLabel string
 	if parentClassNID != "" {
 		funcNID = build.MakeID(parentClassNID, funcName)
 		funcLabel = "." + funcName + "()"
-		ctx.addNode(funcNID, funcLabel, line)
+		ctx.addNodeWithAnnotations(funcNID, funcLabel, line, anns)
 		ctx.addEdge(parentClassNID, funcNID, "method", line, "EXTRACTED", edgeWeight)
 	} else {
 		funcNID = build.MakeID(ctx.stem, funcName)
 		funcLabel = funcName + "()"
-		ctx.addNode(funcNID, funcLabel, line)
+		ctx.addNodeWithAnnotations(funcNID, funcLabel, line, anns)
 		ctx.addEdge(ctx.fileNID, funcNID, "contains", line, "EXTRACTED", edgeWeight)
 	}
 	if body := node.ChildByFieldName("body"); body != nil {
@@ -245,6 +252,43 @@ func handleJavaImport(node *ts.Node, ctx *javaWalkCtx) {
 		ctx.addEdge(ctx.fileNID, tgtNID, "imports", line, "EXTRACTED", edgeWeight)
 		break
 	}
+}
+
+// readJavaAnnotations returns the verbatim source for every annotation
+// directly under the declaration's `modifiers` node, in source order.
+// Returns nil (not an empty slice) when there are no annotations so the
+// JSON serializer drops the field via `omitempty`.
+//
+// tree-sitter-java exposes annotations in two kinds: `marker_annotation`
+// (`@Override`) and `annotation` (`@GetMapping("/x")`). No third kind
+// exists; `annotation_argument_list` is a child of `annotation`, not a
+// sibling under `modifiers`, so it is not matched here.
+func readJavaAnnotations(decl *ts.Node, src sourceText) []string {
+	// tree-sitter-java exposes `modifiers` as a positional named child of
+	// kind "modifiers" (NOT a labelled field), so ChildByFieldName won't
+	// find it — scan named children by kind instead.
+	var mods *ts.Node
+	for i := 0; i < int(decl.NamedChildCount()); i++ {
+		if c := decl.NamedChild(uint(i)); c.Kind() == "modifiers" {
+			mods = c
+			break
+		}
+	}
+	if mods == nil {
+		return nil
+	}
+	var out []string
+	for i := 0; i < int(mods.NamedChildCount()); i++ {
+		child := mods.NamedChild(uint(i))
+		switch child.Kind() {
+		case "marker_annotation", "annotation":
+			text := strings.TrimSpace(src.read(child))
+			if text != "" {
+				out = append(out, text)
+			}
+		}
+	}
+	return out
 }
 
 // walkScopedJava reconstructs the dotted name from a scoped_identifier
